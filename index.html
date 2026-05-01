@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Tricuat"/>
+<meta name="theme-color" content="#faf7f2"/>
+<title>Tricuat</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+/* ── RESET & VARIABLES ── */
+:root {
+  --bg:       #faf7f2;
+  --bg2:      #f2ede4;
+  --bg3:      #e8e1d5;
+  --ink:      #1c1814;
+  --ink2:     #6b6056;
+  --ink3:     #a89d92;
+  --rose:     #c97a5e;
+  --rose2:    #f0d9ce;
+  --rose3:    #9a5a3e;
+  --green:    #6a9e78;
+  --safe-t:   env(safe-area-inset-top, 44px);
+  --safe-b:   env(safe-area-inset-bottom, 20px);
+  --r:        22px;
+  --r-sm:     14px;
+  --r-xs:     10px;
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-body:    'Outfit', sans-serif;
+  --shadow:   0 2px 20px rgba(28,24,20,.08);
+  --shadow-lg:0 8px 40px rgba(28,24,20,.14);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg:    #161210;
+    --bg2:   #1e1a16;
+    --bg3:   #28231e;
+    --ink:   #f0ebe3;
+    --ink2:  #a09080;
+    --ink3:  #60554c;
+    --rose2: #2a1810;
+  }
+}
+*{ box-sizing:border-box; margin:0; padding:0;
+   -webkit-tap-highlight-color:transparent;
+   touch-action:manipulation; /* ← FIX DOUBLE-TAP ZOOM */
+}
+html,body{ height:100%; overflow:hidden; background:var(--bg); }
+body{
+  font-family: var(--font-body);
+  color: var(--ink);
+  display:flex; flex-direction:column; height:100%;
+  -webkit-font-smoothing: antialiased;
+}
+button{ font-family:var(--font-body); }
+input,textarea{ font-family:var(--font-body); }
+
+/* ── SCREENS ── */
+.screen{ display:none; flex-direction:column; height:100%; overflow:hidden; }
+.screen.active{ display:flex; }
+
+/* ══════════════════════════════
+   LIST SCREEN
+══════════════════════════════ */
+.list-bar{
+  padding: calc(var(--safe-t) + 10px) 22px 14px;
+  display:flex; align-items:center; justify-content:space-between;
+  background: var(--bg);
+  position:relative; z-index:2;
+}
+/* ── LOGO ── */
+.logo{ display:flex; align-items:center; gap:11px; }
+.logo-icon{
+  width:44px; height:44px;
+  background: linear-gradient(135deg, #f5c9a8 0%, #e8956a 100%);
+  border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  box-shadow: 0 2px 8px rgba(201,122,94,.35);
+  flex-shrink:0;
+  position:relative;
+  overflow:visible;
+}
+/* Cat ears via pseudo on a wrapper */
+.logo-icon-wrap{
+  position:relative; width:44px; height:44px; flex-shrink:0;
+}
+.logo-icon-wrap::before,
+.logo-icon-wrap::after{
+  content:'';
+  position:absolute;
+  top:-7px;
+  width:0; height:0;
+  border-left:7px solid transparent;
+  border-right:7px solid transparent;
+  border-bottom:13px solid #e8956a;
+  z-index:1;
+}
+.logo-icon-wrap::before{ left:4px; transform:rotate(-12deg); border-bottom-color:#eca878; }
+.logo-icon-wrap::after { right:4px; transform:rotate(12deg);  border-bottom-color:#e07850; }
+.logo-face{
+  width:44px; height:44px;
+  background: linear-gradient(140deg, #f7d4b8 0%, #e8956a 100%);
+  border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  box-shadow: 0 2px 10px rgba(201,122,94,.4), inset 0 -2px 6px rgba(0,0,0,.08);
+  position:relative; z-index:0;
+}
+.logo-face svg{ width:28px; height:28px; }
+
+.logo-text{
+  display:flex; flex-direction:column; line-height:1.1;
+}
+.logo-name{
+  font-family: var(--font-display);
+  font-size:24px; font-weight:700; letter-spacing:-.3px;
+  color: var(--ink);
+}
+.logo-name span{ color:var(--rose); font-style:italic; }
+.logo-tagline{
+  font-size:10px; font-weight:400; color:var(--ink3);
+  letter-spacing:.08em; text-transform:uppercase; margin-top:1px;
+}
+
+.btn-new{
+  width:42px; height:42px; border-radius:50%;
+  background:var(--ink); color:var(--bg);
+  border:none; cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+  box-shadow: 0 2px 10px rgba(28,24,20,.25);
+  flex-shrink:0;
+  transition: transform .15s, background .15s;
+}
+.btn-new:active{ transform:scale(.86); }
+.btn-new svg{ width:18px; height:18px; }
+
+.install-tip{
+  display:none;
+  margin: 0 22px 8px;
+  background:var(--rose2);
+  border-radius:var(--r-sm);
+  padding:11px 14px;
+  font-size:12px; color:var(--ink2); line-height:1.6; font-weight:300;
+}
+.install-tip b{ color:var(--rose); font-weight:600; }
+.tip-close{ float:right; cursor:pointer; color:var(--ink3); font-size:16px; line-height:1; margin-left:8px; }
+
+.list-scroll{
+  flex:1; overflow-y:auto; padding:6px 22px calc(var(--safe-b) + 24px);
+  -webkit-overflow-scrolling:touch;
+  display:flex; flex-direction:column; gap:14px;
+}
+
+/* Project cards */
+.proj-card{
+  background:var(--bg2);
+  border-radius:var(--r);
+  border:1px solid var(--bg3);
+  overflow:hidden; cursor:pointer;
+  box-shadow: var(--shadow);
+  transition: transform .13s, box-shadow .13s;
+  position:relative;
+}
+.proj-card:active{ transform:scale(.975); box-shadow:none; }
+
+.proj-card-body{ padding:18px 20px 14px; display:flex; align-items:center; gap:14px; }
+.proj-avatar{
+  width:54px; height:54px; border-radius:16px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:28px; flex-shrink:0;
+}
+.proj-text{ flex:1; min-width:0; }
+.proj-title{
+  font-family:var(--font-display); font-size:20px; font-weight:700;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; letter-spacing:-.2px;
+}
+.proj-sub{ font-size:12px; color:var(--ink3); margin-top:3px; font-weight:300; }
+.proj-pills{ display:flex; gap:6px; margin-top:9px; flex-wrap:wrap; }
+.pill{
+  display:flex; align-items:center; gap:5px;
+  background:var(--bg); border:1px solid var(--bg3);
+  border-radius:30px; padding:4px 10px;
+  font-size:12px;
+}
+.pill-dot{ width:7px; height:7px; border-radius:50%; flex-shrink:0; }
+.pill-name{ color:var(--ink2); font-weight:300; }
+.pill-num{ font-family:var(--font-display); font-weight:700; font-size:13px; }
+.proj-chev{ color:var(--ink3); flex-shrink:0; }
+
+.proj-prog{ height:4px; background:var(--bg3); }
+.proj-prog-fill{ height:100%; transition:width .5s ease; }
+
+/* watermark paw */
+.card-paw{
+  position:absolute; bottom:12px; right:16px;
+  font-size:30px; opacity:.05; pointer-events:none;
+  user-select:none; transform:rotate(-18deg);
+}
+
+/* Empty state */
+.empty-wrap{
+  flex:1; display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  gap:18px; padding:40px 32px; text-align:center;
+}
+.empty-cat{ opacity:.3; }
+.empty-h{ font-family:var(--font-display); font-size:24px; font-style:italic; color:var(--ink2); }
+.empty-p{ font-size:13px; color:var(--ink3); line-height:1.7; font-weight:300; max-width:240px; }
+
+/* ══════════════════════════════
+   PROJECT SCREEN
+══════════════════════════════ */
+.proj-bar{
+  padding: calc(var(--safe-t) + 10px) 20px 14px;
+  display:flex; align-items:center; gap:12px;
+  background:var(--bg);
+  border-bottom:1px solid var(--bg3);
+  z-index:2; position:relative;
+}
+.btn-back{
+  width:40px; height:40px; border-radius:50%;
+  background:var(--bg2); border:1px solid var(--bg3);
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer; color:var(--ink2); flex-shrink:0;
+  transition:transform .12s;
+}
+.btn-back:active{ transform:scale(.86); }
+.proj-bar-info{ flex:1; min-width:0; }
+.proj-bar-name{
+  font-family:var(--font-display); font-size:20px; font-weight:700;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.proj-bar-meta{ font-size:11px; color:var(--ink3); margin-top:2px; font-weight:300; }
+.btn-dots{
+  width:40px; height:40px; border-radius:50%;
+  background:var(--bg2); border:1px solid var(--bg3);
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer; color:var(--ink2); flex-shrink:0;
+}
+.btn-dots:active{ background:var(--bg3); }
+
+.proj-scroll{
+  flex:1; overflow-y:auto;
+  padding:16px 20px calc(var(--safe-b) + 88px);
+  -webkit-overflow-scrolling:touch;
+  display:flex; flex-direction:column; gap:16px;
+}
+
+/* Counter cards */
+.ctr-card{
+  background:var(--bg2); border:1px solid var(--bg3);
+  border-radius:var(--r); overflow:hidden;
+  box-shadow:var(--shadow);
+  position:relative;
+}
+.ctr-header{
+  padding:16px 18px 0;
+  display:flex; align-items:center; gap:10px;
+}
+.ctr-accent-bar{ width:5px; height:50px; border-radius:3px; flex-shrink:0; }
+.ctr-hinfo{ flex:1; min-width:0; }
+.ctr-hname{
+  font-family:var(--font-display); font-size:17px; font-weight:700;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.ctr-hsub{ font-size:11px; color:var(--ink3); margin-top:2px; font-weight:300; }
+.ctr-hcount{
+  font-family:var(--font-display); font-size:44px; font-weight:700;
+  line-height:1; flex-shrink:0; min-width:60px; text-align:right;
+}
+.ctr-hcount.pop{ animation:popNum .22s cubic-bezier(.3,1.5,.5,1); }
+@keyframes popNum{ 0%,100%{transform:scale(1)} 50%{transform:scale(1.2)} }
+
+.ctr-opts{
+  width:36px; height:36px; border-radius:50%;
+  background:var(--bg); border:1px solid var(--bg3);
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer; color:var(--ink3); flex-shrink:0;
+}
+.ctr-opts:active{ background:var(--bg3); }
+
+/* TAP BUTTON — big and satisfying */
+.ctr-tap-wrap{
+  padding:14px 18px 12px;
+  display:flex; align-items:center; gap:10px;
+}
+.btn-minus{
+  width:56px; height:56px; border-radius:var(--r-sm);
+  background:var(--bg); border:1px solid var(--bg3);
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer; color:var(--ink2); flex-shrink:0;
+  transition:transform .1s;
+}
+.btn-minus:active{ transform:scale(.86); background:var(--bg3); }
+.btn-plus{
+  flex:1; height:56px; border-radius:var(--r-sm);
+  border:none; cursor:pointer;
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  font-size:15px; font-weight:600; color:#fff;
+  transition:transform .1s, filter .1s;
+  user-select:none; -webkit-user-select:none;
+  letter-spacing:.02em;
+}
+.btn-plus:active{ transform:scale(.94); filter:brightness(.85); }
+.btn-plus-icon{ font-size:20px; font-weight:400; }
+
+/* Progress */
+.ctr-prog{
+  padding:0 18px 14px;
+}
+.prog-track{
+  height:6px; background:var(--bg3); border-radius:3px; overflow:hidden;
+}
+.prog-fill{ height:100%; border-radius:3px; transition:width .4s ease; }
+.prog-labels{
+  display:flex; justify-content:space-between; margin-top:5px;
+}
+.prog-labels span{ font-size:11px; color:var(--ink3); font-weight:300; }
+
+/* Notes */
+.ctr-notes{ padding:0 18px 16px; }
+.notes-ta{
+  width:100%;
+  background:var(--bg); border:1px solid var(--bg3);
+  border-radius:var(--r-xs); padding:9px 12px;
+  font-size:13px; font-weight:300; color:var(--ink);
+  resize:none; outline:none; line-height:1.5;
+}
+.notes-ta::placeholder{ color:var(--ink3); }
+.notes-ta:focus{ border-color:var(--ink3); }
+
+/* FAB */
+.fab{
+  position:fixed; bottom:calc(var(--safe-b) + 22px); right:22px;
+  width:58px; height:58px; border-radius:29px;
+  background:var(--ink); color:var(--bg);
+  border:none; cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+  box-shadow: 0 4px 20px rgba(28,24,20,.3);
+  transition:transform .15s;
+  z-index:10;
+}
+.fab:active{ transform:scale(.86); }
+.fab.hidden{ display:none; }
+.fab svg{ width:22px; height:22px; }
+
+/* ══════════════════════════════
+   SHEETS / MODALS
+══════════════════════════════ */
+.backdrop{
+  display:none; position:fixed; inset:0;
+  background:rgba(0,0,0,.48); z-index:200;
+  align-items:flex-end;
+  backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px);
+}
+.backdrop.open{ display:flex; }
+.sheet{
+  width:100%; background:var(--bg);
+  border-radius:28px 28px 0 0;
+  padding:0 0 calc(var(--safe-b) + 10px);
+  max-height:90vh; overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+}
+.sheet-handle{
+  width:38px; height:4px; border-radius:2px;
+  background:var(--bg3); margin:14px auto 2px;
+}
+.sheet-h{
+  font-family:var(--font-display); font-size:22px; font-weight:700;
+  padding:14px 24px 0; margin-bottom:20px; letter-spacing:-.2px;
+}
+.form-group{ padding:0 24px; margin-bottom:18px; }
+.form-lbl{
+  font-size:10px; font-weight:600; color:var(--ink3);
+  letter-spacing:.1em; text-transform:uppercase;
+  display:block; margin-bottom:8px;
+}
+.form-inp{
+  width:100%; padding:14px 16px;
+  border-radius:var(--r-sm); border:1.5px solid var(--bg3);
+  background:var(--bg2); font-size:16px; color:var(--ink);
+  outline:none; -webkit-appearance:none;
+  transition:border-color .15s;
+}
+.form-inp:focus{ border-color:var(--rose); background:var(--bg); }
+
+.color-row{ display:flex; gap:10px; flex-wrap:wrap; }
+.color-chip{
+  width:38px; height:38px; border-radius:50%;
+  border:3px solid transparent; cursor:pointer;
+  transition:transform .12s, border-color .12s;
+  position:relative;
+}
+.color-chip.sel{
+  border-color:var(--ink);
+  transform:scale(1.18);
+}
+.color-chip:active{ transform:scale(.86)!important; }
+
+.emoji-row{ display:flex; gap:8px; flex-wrap:wrap; }
+.emoji-chip{
+  width:46px; height:46px; border-radius:14px;
+  background:var(--bg2); border:2px solid transparent;
+  font-size:22px; cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+  transition:border-color .12s, transform .12s, background .12s;
+}
+.emoji-chip.sel{ border-color:var(--rose); background:var(--rose2); }
+.emoji-chip:active{ transform:scale(.86); }
+
+.sheet-btn{
+  display:block; width:calc(100% - 48px);
+  margin:6px 24px 0;
+  padding:15px 16px; border-radius:var(--r-sm);
+  border:none; font-size:16px; font-weight:500;
+  cursor:pointer; text-align:center;
+  transition:opacity .1s, transform .1s;
+}
+.sheet-btn:active{ opacity:.75; transform:scale(.98); }
+.sheet-btn.primary{ background:var(--ink); color:var(--bg); }
+.sheet-btn.secondary{ background:var(--bg2); border:1px solid var(--bg3); color:var(--ink2); }
+.sheet-btn.danger{ background:transparent; color:#c0392b; }
+
+/* Menu sheet items */
+.menu-item{
+  display:flex; align-items:center; gap:14px;
+  padding:15px 24px; cursor:pointer;
+  font-size:15px; font-weight:400;
+  border-bottom:1px solid var(--bg2);
+  transition:background .1s;
+}
+.menu-item:active{ background:var(--bg2); }
+.menu-item:last-child{ border-bottom:none; }
+.menu-item.red{ color:#c0392b; }
+.menu-ico{
+  width:38px; height:38px; border-radius:12px;
+  background:var(--bg2); display:flex; align-items:center;
+  justify-content:center; font-size:18px; flex-shrink:0;
+}
+
+/* ══════════════════════════════
+   TOAST NOTIFICATION
+══════════════════════════════ */
+.toast{
+  position:fixed; bottom:calc(var(--safe-b) + 90px); left:50%;
+  transform:translateX(-50%) translateY(30px);
+  background:var(--ink); color:var(--bg);
+  border-radius:30px; padding:12px 22px;
+  font-size:14px; font-weight:500;
+  display:flex; align-items:center; gap:8px;
+  box-shadow:var(--shadow-lg);
+  opacity:0; transition:opacity .3s, transform .3s;
+  pointer-events:none; z-index:500; white-space:nowrap;
+}
+.toast.show{
+  opacity:1; transform:translateX(-50%) translateY(0);
+}
+.toast-icon{ font-size:18px; }
+</style>
+</head>
+<body>
+
+<!-- ══ LIST SCREEN ══ -->
+<div class="screen active" id="screen-list">
+  <div class="list-bar">
+    <!-- Cute cat logo -->
+    <div class="logo">
+      <div class="logo-icon-wrap">
+        <div class="logo-face">
+          <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- face -->
+            <!-- eyes -->
+            <ellipse cx="9.5" cy="13" rx="2" ry="2.4" fill="#fff" opacity=".95"/>
+            <ellipse cx="18.5" cy="13" rx="2" ry="2.4" fill="#fff" opacity=".95"/>
+            <ellipse cx="9.5" cy="13.5" rx="1.1" ry="1.4" fill="#3a2010"/>
+            <ellipse cx="18.5" cy="13.5" rx="1.1" ry="1.4" fill="#3a2010"/>
+            <!-- eye shine -->
+            <circle cx="10.1" cy="12.8" r=".5" fill="#fff"/>
+            <circle cx="19.1" cy="12.8" r=".5" fill="#fff"/>
+            <!-- nose -->
+            <ellipse cx="14" cy="16.5" rx="1.3" ry=".9" fill="#e87a6a"/>
+            <!-- mouth -->
+            <path d="M12.2 17.6 Q14 19 15.8 17.6" stroke="#b05040" stroke-width="1" stroke-linecap="round" fill="none"/>
+            <!-- whiskers left -->
+            <line x1="11.5" y1="16.2" x2="4.5" y2="15.2" stroke="rgba(255,255,255,0.7)" stroke-width=".8" stroke-linecap="round"/>
+            <line x1="11.5" y1="17" x2="4.5" y2="17.5" stroke="rgba(255,255,255,0.7)" stroke-width=".8" stroke-linecap="round"/>
+            <!-- whiskers right -->
+            <line x1="16.5" y1="16.2" x2="23.5" y2="15.2" stroke="rgba(255,255,255,0.7)" stroke-width=".8" stroke-linecap="round"/>
+            <line x1="16.5" y1="17" x2="23.5" y2="17.5" stroke="rgba(255,255,255,0.7)" stroke-width=".8" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </div>
+      <div class="logo-text">
+        <div class="logo-name">Tri<span>cuat</span></div>
+        <div class="logo-tagline">compteur de rangs</div>
+      </div>
+    </div>
+    <button class="btn-new" onclick="openNewProjectSheet()" aria-label="Nouveau projet">
+      <svg viewBox="0 0 18 18" fill="none"><path d="M9 2v14M2 9h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+
+  <div class="install-tip" id="install-tip">
+    <span class="tip-close" onclick="this.parentElement.style.display='none'">×</span>
+    <b>Installer sur iPhone :</b> Safari → Partager 📤 → <b>« Sur l'écran d'accueil »</b>
+  </div>
+
+  <div class="list-scroll" id="list-scroll"></div>
+</div>
+
+<!-- ══ PROJECT SCREEN ══ -->
+<div class="screen" id="screen-project">
+  <div class="proj-bar">
+    <button class="btn-back" onclick="goList()" aria-label="Retour">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+        <path d="M11 4L6 9l5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+    <div class="proj-bar-info">
+      <div class="proj-bar-name" id="p-name"></div>
+      <div class="proj-bar-meta" id="p-meta"></div>
+    </div>
+    <button class="btn-dots" onclick="openProjectMenu()" aria-label="Options">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+        <circle cx="9" cy="5"  r="1.5" fill="currentColor"/>
+        <circle cx="9" cy="9"  r="1.5" fill="currentColor"/>
+        <circle cx="9" cy="13" r="1.5" fill="currentColor"/>
+      </svg>
+    </button>
+  </div>
+
+  <div class="proj-scroll" id="proj-scroll"></div>
+
+  <button class="fab" id="fab" onclick="openNewCounterSheet()" aria-label="Ajouter un compteur">
+    <svg viewBox="0 0 22 22" fill="none">
+      <path d="M11 2v18M2 11h18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+    </svg>
+  </button>
+</div>
+
+<!-- ══ NEW PROJECT SHEET ══ -->
+<div class="backdrop" id="sh-new-proj" onclick="if(event.target===this)closeSheet('sh-new-proj')">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-h">Nouveau projet</div>
+    <div class="form-group">
+      <label class="form-lbl">Nom du projet</label>
+      <input class="form-inp" id="np-name" type="text" placeholder="Ex : Écharpe d'hiver, Pull beige…"/>
+    </div>
+    <div class="form-group">
+      <label class="form-lbl">Icône</label>
+      <div class="emoji-row" id="np-emoji"></div>
+    </div>
+    <div class="form-group">
+      <label class="form-lbl">Couleur du thème</label>
+      <div class="color-row" id="np-color"></div>
+    </div>
+    <button class="sheet-btn primary" onclick="createProject()">Créer le projet</button>
+    <button class="sheet-btn secondary" onclick="closeSheet('sh-new-proj')" style="margin-top:8px">Annuler</button>
+    <div style="height:8px"></div>
+  </div>
+</div>
+
+<!-- ══ NEW COUNTER SHEET ══ -->
+<div class="backdrop" id="sh-new-ctr" onclick="if(event.target===this)closeSheet('sh-new-ctr')">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-h">Nouveau compteur</div>
+    <div class="form-group">
+      <label class="form-lbl">Nom du compteur</label>
+      <input class="form-inp" id="nc-name" type="text" placeholder="Ex : Rang endroit, Répétition A…"/>
+    </div>
+    <div class="form-group">
+      <label class="form-lbl">Couleur</label>
+      <div class="color-row" id="nc-color"></div>
+    </div>
+    <div class="form-group">
+      <label class="form-lbl">Objectif en rangs (optionnel)</label>
+      <input class="form-inp" id="nc-target" type="number" min="0" placeholder="Ex : 60"/>
+    </div>
+    <button class="sheet-btn primary" onclick="createCounter()">Ajouter le compteur</button>
+    <button class="sheet-btn secondary" onclick="closeSheet('sh-new-ctr')" style="margin-top:8px">Annuler</button>
+    <div style="height:8px"></div>
+  </div>
+</div>
+
+<!-- ══ PROJECT MENU ══ -->
+<div class="backdrop" id="sh-proj-menu" onclick="if(event.target===this)closeSheet('sh-proj-menu')">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="menu-item" onclick="renameProject();closeSheet('sh-proj-menu')">
+      <div class="menu-ico">✏️</div> Renommer le projet
+    </div>
+    <div class="menu-item" onclick="resetAllCounters();closeSheet('sh-proj-menu')">
+      <div class="menu-ico">🔄</div> Tout remettre à zéro
+    </div>
+    <div class="menu-item red" onclick="deleteProject();closeSheet('sh-proj-menu')">
+      <div class="menu-ico">🗑️</div> Supprimer le projet
+    </div>
+    <div class="menu-item" style="color:var(--ink3)" onclick="closeSheet('sh-proj-menu')">
+      <div class="menu-ico" style="font-size:14px">✕</div> Annuler
+    </div>
+  </div>
+</div>
+
+<!-- ══ COUNTER MENU ══ -->
+<div class="backdrop" id="sh-ctr-menu" onclick="if(event.target===this)closeSheet('sh-ctr-menu')">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="menu-item" onclick="editCtrTarget();closeSheet('sh-ctr-menu')">
+      <div class="menu-ico">🎯</div> Modifier l'objectif
+    </div>
+    <div class="menu-item" onclick="renameCtr();closeSheet('sh-ctr-menu')">
+      <div class="menu-ico">✏️</div> Renommer ce compteur
+    </div>
+    <div class="menu-item" onclick="resetCtr();closeSheet('sh-ctr-menu')">
+      <div class="menu-ico">🔄</div> Remettre à zéro
+    </div>
+    <div class="menu-item red" onclick="deleteCtr();closeSheet('sh-ctr-menu')">
+      <div class="menu-ico">🗑️</div> Supprimer ce compteur
+    </div>
+    <div class="menu-item" style="color:var(--ink3)" onclick="closeSheet('sh-ctr-menu')">
+      <div class="menu-ico" style="font-size:14px">✕</div> Annuler
+    </div>
+  </div>
+</div>
+
+<!-- ══ TOAST ══ -->
+<div class="toast" id="toast">
+  <span class="toast-icon" id="toast-icon">🐱</span>
+  <span id="toast-msg"></span>
+</div>
+
+<script>
+/* ─────────────────────────────
+   DATA & STATE
+───────────────────────────── */
+const COLORS  = ['#c97a5e','#5b87c5','#6a9e78','#b85c7a','#8b70c0','#4aadaa','#c5a83a','#c05c5c','#7a9abf','#9a8878'];
+const EMOJIS  = ['🧶','🐱','🧣','🧤','🧥','🪡','🌸','🌿','⭐','🌙','🍂','💙','🐾','😺'];
+
+let projects  = [];
+let activePid = null;
+let activeCid = null;
+let npColor   = COLORS[0], npEmoji = EMOJIS[0];
+let ncColor   = COLORS[1];
+
+function load(){ try{ projects=JSON.parse(localStorage.getItem('tricuat_v1')||'[]'); }catch(e){ projects=[]; } }
+function save(){ try{ localStorage.setItem('tricuat_v1',JSON.stringify(projects)); }catch(e){} }
+const getP = (id=activePid) => projects.find(p=>p.id===(id??activePid));
+const getC = (cid=activeCid) => getP()?.counters.find(c=>c.id===cid);
+
+/* ─────────────────────────────
+   TOAST
+───────────────────────────── */
+let toastTimer = null;
+function showToast(msg, icon='🐱'){
+  const el = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  document.getElementById('toast-icon').textContent = icon;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>el.classList.remove('show'), 2800);
+}
+
+/* ─────────────────────────────
+   LIST RENDER
+───────────────────────────── */
+function renderList(){
+  const el = document.getElementById('list-scroll');
+  if(!projects.length){
+    el.innerHTML=`<div class="empty-wrap">
+      <svg class="empty-cat" width="110" height="100" viewBox="0 0 110 100" fill="none">
+        <path d="M18 18 L18 62 Q18 80 55 80 Q92 80 92 62 L92 18 L78 38 Q67 24 55 24 Q43 24 32 38 Z" fill="currentColor" opacity=".15"/>
+        <ellipse cx="40" cy="57" rx="5" ry="6" fill="currentColor" opacity=".4"/>
+        <ellipse cx="70" cy="57" rx="5" ry="6" fill="currentColor" opacity=".4"/>
+        <path d="M46 70 Q55 75 64 70" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" fill="none" opacity=".4"/>
+        <line x1="24" y1="59" x2="7"  y2="54" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity=".25"/>
+        <line x1="24" y1="63" x2="7"  y2="63" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity=".25"/>
+        <line x1="86" y1="59" x2="103" y2="54" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity=".25"/>
+        <line x1="86" y1="63" x2="103" y2="63" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity=".25"/>
+        <!-- yarn ball hint -->
+        <circle cx="55" cy="90" r="7" stroke="currentColor" stroke-width="1.5" fill="none" opacity=".2"/>
+        <path d="M49 86 Q55 92 61 86" stroke="currentColor" stroke-width="1.5" fill="none" opacity=".2"/>
+      </svg>
+      <div class="empty-h">Aucun projet pour l'instant…</div>
+      <div class="empty-p">Appuie sur <strong>+</strong> en haut à droite pour créer ton premier projet de tricot 🧶</div>
+    </div>`;
+    return;
+  }
+  el.innerHTML = projects.map(p=>{
+    const total = p.counters.reduce((s,c)=>s+c.count,0);
+    const withTarget = p.counters.filter(c=>c.target>0);
+    const hasProg = withTarget.length>0;
+    const avgPct = hasProg
+      ? Math.min(100,Math.round(withTarget.reduce((s,c)=>s+c.count/c.target,0)/withTarget.length*100))
+      : 0;
+    const pills = p.counters.slice(0,4).map(c=>`
+      <div class="pill">
+        <div class="pill-dot" style="background:${c.color}"></div>
+        <span class="pill-name">${esc(c.name.length>12?c.name.slice(0,12)+'…':c.name)}</span>
+        <span class="pill-num" style="color:${c.color}">${c.count}</span>
+      </div>`).join('');
+    return `<div class="proj-card" onclick="openProject(${p.id})">
+      <div class="card-paw">🐾</div>
+      <div class="proj-card-body">
+        <div class="proj-avatar" style="background:${p.color}1a">${p.emoji}</div>
+        <div class="proj-text">
+          <div class="proj-title">${esc(p.name)}</div>
+          <div class="proj-sub">${p.counters.length} compteur${p.counters.length!==1?'s':''} · ${total} rang${total!==1?'s':''}</div>
+          ${p.counters.length?`<div class="proj-pills">${pills}</div>`:''}
+        </div>
+        <svg class="proj-chev" width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      ${hasProg?`<div class="proj-prog"><div class="proj-prog-fill" style="width:${avgPct}%;background:${p.color}"></div></div>`:''}
+    </div>`;
+  }).join('');
+}
+
+/* ─────────────────────────────
+   PROJECT RENDER
+───────────────────────────── */
+function openProject(id){
+  activePid = id;
+  renderProject();
+  show('screen-project');
+}
+
+function renderProject(){
+  const p = getP();
+  if(!p) return;
+  document.getElementById('p-name').textContent = p.emoji+' '+p.name;
+  const total = p.counters.reduce((s,c)=>s+c.count,0);
+  document.getElementById('p-meta').textContent =
+    `${p.counters.length} compteur${p.counters.length!==1?'s':''} · ${total} rang${total!==1?'s':''}`;
+
+  const el = document.getElementById('proj-scroll');
+  if(!p.counters.length){
+    el.innerHTML=`<div class="empty-wrap" style="padding-top:50px">
+      <div style="font-size:56px;opacity:.25">🐱</div>
+      <div class="empty-h" style="font-size:20px">Aucun compteur</div>
+      <div class="empty-p">Appuie sur <strong>+</strong> pour ajouter un compteur de rangs à ce projet.</div>
+    </div>`;
+    return;
+  }
+  el.innerHTML = p.counters.map(c=>{
+    const hasProg = c.target>0;
+    const pct = hasProg ? Math.min(100,Math.round(c.count/c.target*100)) : 0;
+    const left = hasProg ? Math.max(0,c.target-c.count) : 0;
+    return `<div class="ctr-card" id="card-${c.id}">
+      <div class="ctr-header">
+        <div class="ctr-accent-bar" style="background:${c.color}"></div>
+        <div class="ctr-hinfo">
+          <div class="ctr-hname">${esc(c.name)}</div>
+          <div class="ctr-hsub">${hasProg?`objectif : ${c.target} rangs · ${pct}%`:'aucun objectif fixé'}</div>
+        </div>
+        <div class="ctr-hcount" id="num-${c.id}" style="color:${c.color}">${c.count}</div>
+        <button class="ctr-opts" onclick="openCtrMenu(${c.id})" aria-label="Options compteur">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <circle cx="8" cy="4"  r="1.4" fill="currentColor"/>
+            <circle cx="8" cy="8"  r="1.4" fill="currentColor"/>
+            <circle cx="8" cy="12" r="1.4" fill="currentColor"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="ctr-tap-wrap">
+        <button class="btn-minus" onclick="decrement(${c.id})" aria-label="Annuler un rang">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+            <path d="M4 10h12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <button class="btn-plus" style="background:${c.color}" onclick="increment(${c.id})" aria-label="Ajouter un rang">
+          <span class="btn-plus-icon">+</span>
+          <span>rang suivant</span>
+        </button>
+      </div>
+
+      ${hasProg?`<div class="ctr-prog">
+        <div class="prog-track">
+          <div class="prog-fill" id="prog-${c.id}" style="width:${pct}%;background:${c.color}"></div>
+        </div>
+        <div class="prog-labels">
+          <span id="pleft-${c.id}">${pct}%</span>
+          <span id="pright-${c.id}">${left>0?`encore ${left} rang${left!==1?'s':''}`:'✓ Terminé !'}</span>
+        </div>
+      </div>`:''}
+
+      <div class="ctr-notes">
+        <textarea class="notes-ta" rows="2"
+          placeholder="Notes : laine, aiguilles, point…"
+          oninput="saveNotes(${c.id},this.value)">${esc(c.notes||'')}</textarea>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ─────────────────────────────
+   COUNTER ACTIONS
+───────────────────────────── */
+function increment(cid){
+  const c = getC(cid);
+  if(!c) return;
+  c.count++;
+  save();
+  updateCtrUI(cid);
+  updateProjMeta();
+  if(c.target>0 && c.count===c.target){
+    setTimeout(()=>{
+      if(confirm(`🎉 Objectif atteint pour "${c.name}" !\nRemettre à zéro ?`)){
+        c.count=0; save(); renderProject();
+      }
+    },300);
+  }
+}
+function decrement(cid){
+  const c = getC(cid);
+  if(!c||c.count===0) return;
+  c.count--;
+  save();
+  updateCtrUI(cid);
+  updateProjMeta();
+}
+function updateCtrUI(cid){
+  const c = getC(cid);
+  if(!c) return;
+  const numEl = document.getElementById('num-'+cid);
+  if(numEl){ numEl.textContent=c.count; numEl.classList.remove('pop'); void numEl.offsetWidth; numEl.classList.add('pop'); }
+  if(c.target>0){
+    const pct=Math.min(100,Math.round(c.count/c.target*100));
+    const left=Math.max(0,c.target-c.count);
+    const pf=document.getElementById('prog-'+cid);
+    if(pf) pf.style.width=pct+'%';
+    const pl=document.getElementById('pleft-'+cid);
+    const pr=document.getElementById('pright-'+cid);
+    if(pl) pl.textContent=pct+'%';
+    if(pr) pr.textContent=left>0?`encore ${left} rang${left!==1?'s':''}`:'✓ Terminé !';
+  }
+}
+function updateProjMeta(){
+  const p=getP();
+  if(!p) return;
+  const total=p.counters.reduce((s,c)=>s+c.count,0);
+  document.getElementById('p-meta').textContent=
+    `${p.counters.length} compteur${p.counters.length!==1?'s':''} · ${total} rang${total!==1?'s':''}`;
+}
+function saveNotes(cid,val){ const c=getC(cid); if(c){ c.notes=val; save(); } }
+
+/* ─────────────────────────────
+   PROJECT MENU
+───────────────────────────── */
+function openProjectMenu(){ openSheet('sh-proj-menu'); }
+function renameProject(){
+  const p=getP(); if(!p) return;
+  const v=prompt('Nouveau nom :',p.name);
+  if(!v?.trim()) return;
+  p.name=v.trim(); save();
+  document.getElementById('p-name').textContent=p.emoji+' '+p.name;
+  showToast('Projet renommé !','✏️');
+}
+function resetAllCounters(){
+  const p=getP();
+  if(!p||!confirm('Remettre TOUS les compteurs à zéro ?')) return;
+  p.counters.forEach(c=>c.count=0); save(); renderProject();
+  showToast('Tous les compteurs remis à zéro','🔄');
+}
+function deleteProject(){
+  const p=getP();
+  if(!p||!confirm(`Supprimer "${p.name}" et tous ses compteurs ?`)) return;
+  projects=projects.filter(x=>x.id!==activePid); save(); goList();
+  showToast('Projet supprimé','🗑️');
+}
+
+/* ─────────────────────────────
+   COUNTER MENU
+───────────────────────────── */
+function openCtrMenu(cid){ activeCid=cid; openSheet('sh-ctr-menu'); }
+function editCtrTarget(){
+  const c=getC(); if(!c) return;
+  const v=prompt('Objectif en rangs (vide = aucun) :',c.target>0?c.target:'');
+  if(v===null) return;
+  c.target=parseInt(v)>0?parseInt(v):0; save(); renderProject();
+}
+function renameCtr(){
+  const c=getC(); if(!c) return;
+  const v=prompt('Nouveau nom :',c.name);
+  if(!v?.trim()) return;
+  c.name=v.trim(); save(); renderProject();
+  showToast('Compteur renommé !','✏️');
+}
+function resetCtr(){
+  const c=getC();
+  if(!c||!confirm(`Remettre "${c.name}" à zéro ?`)) return;
+  c.count=0; save(); renderProject();
+  showToast('Remis à zéro !','🔄');
+}
+function deleteCtr(){
+  const p=getP(); const c=getC();
+  if(!p||!c||!confirm(`Supprimer "${c.name}" ?`)) return;
+  p.counters=p.counters.filter(x=>x.id!==activeCid); save(); renderProject();
+  showToast('Compteur supprimé','🗑️');
+}
+
+/* ─────────────────────────────
+   CREATE
+───────────────────────────── */
+function openNewProjectSheet(){
+  npColor=COLORS[projects.length%COLORS.length];
+  npEmoji=EMOJIS[projects.length%EMOJIS.length];
+  document.getElementById('np-name').value='';
+  renderColorPicker('np-color', COLORS, ()=>npColor, v=>{ npColor=v; renderColorPicker('np-color',COLORS,()=>npColor,arguments.callee); });
+  renderEmojiPicker('np-emoji', EMOJIS, ()=>npEmoji, v=>{ npEmoji=v; renderEmojiPicker('np-emoji',EMOJIS,()=>npEmoji,arguments.callee); });
+  openSheet('sh-new-proj');
+  setTimeout(()=>document.getElementById('np-name').focus(),150);
+}
+function createProject(){
+  const name=document.getElementById('np-name').value.trim()||'Nouveau projet';
+  const p={id:Date.now(),name,emoji:npEmoji,color:npColor,counters:[]};
+  projects.push(p); save();
+  closeSheet('sh-new-proj');
+  openProject(p.id);
+  // Toast confirmation
+  setTimeout(()=>showToast(`Ton projet a été créé ! 🎉`,'🐱'), 350);
+}
+
+function openNewCounterSheet(){
+  const p=getP();
+  ncColor=COLORS[(p?.counters.length||0)%COLORS.length];
+  document.getElementById('nc-name').value='';
+  document.getElementById('nc-target').value='';
+  renderColorPicker('nc-color', COLORS, ()=>ncColor, v=>{ ncColor=v; renderColorPicker('nc-color',COLORS,()=>ncColor,arguments.callee); });
+  openSheet('sh-new-ctr');
+  setTimeout(()=>document.getElementById('nc-name').focus(),150);
+}
+function createCounter(){
+  const p=getP(); if(!p) return;
+  const name=document.getElementById('nc-name').value.trim()||'Compteur';
+  const target=parseInt(document.getElementById('nc-target').value)>0?parseInt(document.getElementById('nc-target').value):0;
+  p.counters.push({id:Date.now(),name,color:ncColor,count:0,target,notes:''});
+  save(); closeSheet('sh-new-ctr'); renderProject();
+  showToast(`"${name}" ajouté !`,'✅');
+}
+
+/* ─────────────────────────────
+   PICKERS
+───────────────────────────── */
+function renderColorPicker(id, colors, getVal, setVal){
+  document.getElementById(id).innerHTML=colors.map(c=>
+    `<div class="color-chip${c===getVal()?' sel':''}" style="background:${c}"
+     onclick="(${setVal.toString()})('${c}')"></div>`
+  ).join('');
+}
+function renderEmojiPicker(id, emojis, getVal, setVal){
+  document.getElementById(id).innerHTML=emojis.map(e=>
+    `<div class="emoji-chip${e===getVal()?' sel':''}"
+     onclick="(${setVal.toString()})('${e}')">${e}</div>`
+  ).join('');
+}
+
+/* ─────────────────────────────
+   NAV
+───────────────────────────── */
+function goList(){ renderList(); show('screen-list'); }
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function openSheet(id){ document.getElementById(id).classList.add('open'); }
+function closeSheet(id){ document.getElementById(id).classList.remove('open'); }
+
+/* ─────────────────────────────
+   UTILS
+───────────────────────────── */
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function checkInstall(){
+  const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  if(isIOS && !window.navigator.standalone)
+    document.getElementById('install-tip').style.display='block';
+}
+
+/* ─────────────────────────────
+   SERVICE WORKER (offline)
+───────────────────────────── */
+if('serviceWorker' in navigator){
+  const sw=`const V='tricuat-v1';
+self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.add(self.location.pathname)));self.skipWaiting();});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))));});
+self.addEventListener('fetch',e=>{e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)));});`;
+  const blob=new Blob([sw],{type:'application/javascript'});
+  navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(()=>{});
+}
+
+/* ─────────────────────────────
+   INIT
+───────────────────────────── */
+load();
+renderList();
+checkInstall();
+</script>
+</body>
+</html>
